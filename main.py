@@ -12,128 +12,130 @@ class Karakter:
         self.egitim = "Yok"
         self.meslek = "İşsiz"
         self.maas = 0
-        self.is_performansi = 0
-        self.universite_okuyor = False
+        self.iliski = "Bekar"
+        self.partner = None
+        self.evler = []
+        self.arabalar = []
+        self.uni_okuyor = False
         self.uni_yil = 0
 
-    def durum_goster(self):
-        print("\n" + "═"*40)
-        print(f"👤 {self.isim.upper()} | 🎂 {self.yas} Yaşında")
-        print(f"💰 Nakit: ${self.para} | 💼 Maaş: ${self.maas}")
-        print(f"❤️ Sağlık: %{self.saglik} | 😊 Mutluluk: %{self.mutluluk}")
-        print(f"🎓 Eğitim: {self.egitim} | 🛠️ Meslek: {self.meslek}")
-        if self.meslek != "İşsiz":
-            print(f"📈 İş Performansı: %{self.is_performansi}")
-        print("═"*40)
-
-    def is_ara(self):
-        if self.yas < 18:
-            print("⚠️ Henüz reşit değilsin, sadece part-time işler bulabilirsin.")
-            ilanlar = [("Broşür Dağıtıcısı", 50), ("Kurye Yardımı", 80)]
-        elif self.egitim == "Üniversite Mezunu":
-            print("🎓 Diploman sayesinde yüksek maaşlı işlere başvurabilirsin.")
-            ilanlar = [("Yazılım Geliştirici", 2500), ("Mühendis", 2200), ("Avukat", 3000), ("Banka Müdürü", 2800)]
-        else:
-            print("💼 Lise mezunu olarak genel işlere başvurabilirsin.")
-            ilanlar = [("Kasiyer", 500), ("Güvenlik Görevlisi", 600), ("Satış Danışmanı", 550)]
-
-        print("\n--- İŞ İLANLARI ---")
-        for i, (is_adi, is_maas) in enumerate(ilanlar, 1):
-            print(f"{i}. {is_adi} - Maaş: ${is_maas}")
-        
-        secim = input("\nBaşvurmak istediğin işin numarası (Vazgeçmek için 0): ")
-        if secim != '0' and secim.isdigit() and int(secim) <= len(ilanlar):
-            secilen_is = ilanlar[int(secim)-1]
-            self.meslek = secilen_is[0]
-            self.maas = secilen_is[1]
-            self.is_performansi = 50
-            print(f"✅ Tebrikler! {self.meslek} olarak işe alındın.")
-        else:
-            print("İş arayışından vazgeçtin.")
-
-    def calis(self):
-        if self.meslek == "İşsiz":
-            print("❌ Şu an bir işin yok. Önce iş bulmalısın!")
-            return
-
-        print(f"🛠️ {self.meslek} olarak bir yıl boyunca sıkı çalıştın.")
-        self.para += self.maas
-        self.is_performansi += random.randint(5, 15)
-        self.mutluluk -= 10
-        self.saglik -= 5
-        
-        if self.is_performansi >= 100:
-            zam = int(self.maas * 0.20)
-            self.maas += zam
-            self.is_performansi = 60
-            print(f"🎊 HARİKA! Terfi aldın ve maaşına ${zam} zam yapıldı!")
-
-    def egitim_al(self):
-        
-        if 6 <= self.yas <= 17:
-             print("📚 Okula gittin, notların yükseliyor.")
-             self.mutluluk += 5
-        elif self.yas >= 18 and self.egitim == "Lise Mezunu":
+    def egitim_durumu_guncelle(self):
+        # Dinamik Eğitim Kontrolü
+        if 0 <= self.yas <= 5: self.egitim = "Bebek / Okul Öncesi"
+        elif 6 <= self.yas <= 9: self.egitim = "İlkokul Öğrencisi"
+        elif 10 <= self.yas <= 13: self.egitim = "Ortaokul Öğrencisi"
+        elif 14 <= self.yas <= 17: self.egitim = "Lise Öğrencisi"
+        elif self.yas == 18 and "Lise" in self.egitim:
+            self.egitim = "Lise Mezunu"
             self.universite_secimi()
-        else:
-            print("Eğitim için şu an uygun bir dönem değil.")
 
     def universite_secimi(self):
         print("\n🎓 --- ÜNİVERSİTE TERCİH DÖNEMİ ---")
+        secim = input("Üniversiteye gitmek istiyor musun? (E/H): ").upper()
+        if secim == 'E':
+            bolumler = ["Yazılım", "Tıp", "Hukuk", "Mühendislik", "İşletme"]
+            print(f"Bölümler: {', '.join(bolumler)}")
+            tercih = input("Hangi bölümü okumak istersin?: ")
+            self.egitim = f"Üniversite ({tercih})"
+            self.uni_okuyor = True
+            print(f"✅ {tercih} bölümüne kaydoldun!")
+
+    def durum_goster(self):
+        self.egitim_durumu_guncelle()
+        print("\n" + "═"*45)
+        print(f"👤 {self.isim.upper()} | 🎂 Yaş: {self.yas} | ❤️ Sağlık: %{self.saglik}")
+        print(f"💰 Para: ${self.para} | 😊 Mutluluk: %{self.mutluluk}")
+        print(f"🎓 Eğitim: {self.egitim} | 💼 Meslek: {self.meslek}")
+        print(f"💍 İlişki: {self.iliski} " + (f"({self.partner})" if self.partner else ""))
+        print(f"🏠 Mülkler: {len(self.evler)} Ev, {len(self.arabalar)} Araç")
+        print("═"*45)
+
+    def is_ara(self):
+        if self.yas < 18:
+            print("🔞 Reşit olmadığın için tam zamanlı işe giremezsin.")
+            return
         
-        bolum = input("Hangi bölümü tercih ediyorsun?: ")
-        self.egitim = f"Üniversite Mezunu ({bolum})"
-        print(f"✅ {bolum} bölümünden başarıyla mezun oldun!")
+        ilanlar = [("Kasiyer", 600), ("Güvenlik", 700), ("Satış Temsilcisi", 750)]
+        if "Mezun" in self.egitim or "Üniversite" in self.egitim:
+            ilanlar.append(("Yazılım Uzmanı", 3000))
+            ilanlar.append(("Bölüm Müdürü", 2500))
+
+        print("\n--- İŞ İLANLARI ---")
+        for i, (ad, m) in enumerate(ilanlar, 1):
+            print(f"{i}. {ad} - Maaş: ${m}")
+        
+        sec = input("Başvurmak istediğin iş (Vazgeçmek için 0): ")
+        if sec.isdigit() and 0 < int(sec) <= len(ilanlar):
+            self.meslek, self.maas = ilanlar[int(sec)-1]
+            print(f"✅ {self.meslek} olarak işe alındın!")
+
+    def market(self):
+        print("\n1. Araç Galerisi | 2. Emlak Ofisi")
+        sec = input("Nereye gitmek istersin?: ")
+        if sec == '1':
+            galeri = {"Eski Araba": 500, "Aile Arabası": 2500, "Spor Araba": 12000}
+            for i, (ad, f) in enumerate(galeri.items(), 1): print(f"{i}. {ad} - ${f}")
+            al = input("Seçim: ")
+            if al.isdigit() and 0 < int(al) <= len(galeri):
+                ad = list(galeri.keys())[int(al)-1]
+                if self.para >= galeri[ad]:
+                    self.para -= galeri[ad]; self.arabalar.append(ad); self.mutluluk += 15
+                    print(f"🚗 {ad} satın alındı!")
+        elif sec == '2':
+            emlak = {"Stüdyo Daire": 6000, "Müstakil Ev": 20000, "Villa": 60000}
+            for i, (ad, f) in enumerate(emlak.items(), 1): print(f"{i}. {ad} - ${f}")
+            al = input("Seçim: ")
+            if al.isdigit() and 0 < int(al) <= len(emlak):
+                ad = list(emlak.keys())[int(al)-1]
+                if self.para >= emlak[ad]:
+                    self.para -= emlak[ad]; self.evler.append(ad); self.mutluluk += 25
+                    print(f"🏠 {ad} satın alındı!")
+
+    def sosyal_hayat(self):
+        if self.yas < 15:
+            print("👶 Sosyal hayat için henüz çok küçüksün.")
+            return
+        print("\n1. Sevgili Ara | 2. Partnerinle Vakit Geçir | 3. Ayrıl")
+        sec = input("Seçim: ")
+        if sec == '1' and self.iliski == "Bekar":
+            aday = random.choice(["Elif", "Can", "Zeynep", "Mert"])
+            if input(f"❤️ {aday} ile tanıştın, çıkmak ister misin? (E/H): ").upper() == 'E':
+                self.iliski = "Sevgili"; self.partner = aday; self.mutluluk += 20
+        elif sec == '2' and self.partner:
+            print(f"🌹 {self.partner} ile harika vakit geçirdin.")
+            self.mutluluk += 10; self.para -= 50
 
     def yas_atla(self):
         self.yas += 1
         print(f"\n🌟 {self.yas}. YAŞINA GİRDİN!")
+        if self.meslek != "İşsiz": self.para += self.maas
+        if self.uni_okuyor:
+            self.uni_yil += 1
+            if self.uni_yil >= 4:
+                self.egitim = "Üniversite Mezunu"; self.uni_okuyor = False
+                print("🎓 Mezuniyet töreninde kep attın!")
         
-        if self.meslek != "İşsiz":
-            # İş hayatı stresi ve sağlık kontrolü
-            if self.saglik < 20:
-                print("⚠️ Sağlığın çok kötü olduğu için işten çıkarıldın!")
-                self.meslek = "İşsiz"
-                self.maas = 0
-
-        # Rastgele Olay
-        if random.randint(1, 10) == 1:
-            kayip = random.randint(100, 500)
-            print(f"💸 Beklenmedik bir borç çıktı! ${kayip} kaybettin.")
-            self.para -= kayip
-
-        if self.saglik <= 0 or self.yas >= 100:
-            self.yasiyor_mu = False
+        if random.randint(1, 15) == 1:
+            print("🏥 Bir kaza geçirdin! (Sağlık -20)"); self.saglik -= 20
+        
+        if self.saglik <= 0 or self.yas > 95: self.yasiyor_mu = False
 
 def oyun_baslat():
-    print("✨ LIFE SIMULATOR: KARİYER GÜNCELLEMESİ ✨")
-    isim = input("Karakter ismi: ")
-    oyuncu = Karakter(isim)
-
-    while oyuncu.yasiyor_mu:
-        oyuncu.durum_goster()
-        print("1. Yaş Atla (+1 Yıl)")
-        print("2. İş Ara / Değiştir")
-        print("3. Çalış (Para Kazan & Terfi Al)")
-        print("4. Eğitim Al / Okula Git")
-        print("5. Doktora Git ($100)")
-        print("6. Oyunu Kapat")
-        
-        secim = input("\nSeçimin: ")
-
-        if secim == '1': oyuncu.yas_atla()
-        elif secim == '2': oyuncu.is_ara()
-        elif secim == '3': oyuncu.calis()
-        elif secim == '4': oyuncu.egitim_al()
-        elif secim == '5':
-            if oyuncu.para >= 100:
-                oyuncu.para -= 100
-                oyuncu.saglik = 100
-                print("💉 İyileştin!")
-            else: print("❌ Paran yetersiz!")
-        elif secim == '6': break
-
-    print(f"Oyun bitti. {oyuncu.isim} {oyuncu.yas} yaşında emekli oldu (veya öldü).")
+    print("✨ LIFEPATH TR v2.0 ✨")
+    p = Karakter(input("Karakter Adı: "))
+    while p.yasiyor_mu:
+        p.durum_goster()
+        print("1. Yaş Atla | 2. Sosyal Hayat | 3. Market (Ev/Araba) | 4. İş Ara | 5. Doktora Git | 6. Çık")
+        s = input("Seçim: ")
+        if s == '1': p.yas_atla()
+        elif s == '2': p.sosyal_hayat()
+        elif s == '3': p.market()
+        elif s == '4': p.is_ara()
+        elif s == '5': 
+            if p.para >= 100: p.para -= 100; p.saglik = 100; print("💉 İyileştin.")
+            else: print("❌ Paran yetersiz.")
+        elif s == '6': break
+    print(f"💀 {p.isim} {p.yas} yaşında hayata gözlerini yumdu.")
 
 if __name__ == "__main__":
     oyun_baslat()
