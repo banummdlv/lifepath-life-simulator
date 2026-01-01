@@ -69,7 +69,7 @@ class Karakter:
             print(f"🎊 HARİKA! Terfi aldın ve maaşına ${zam} zam yapıldı!")
 
     def egitim_al(self):
-        # (Eski eğitim kodları buraya gelecek - Kısaltma için burayı geçiyorum ama mantık aynı)
+        
         if 6 <= self.yas <= 17:
              print("📚 Okula gittin, notların yükseliyor.")
              self.mutluluk += 5
@@ -80,7 +80,7 @@ class Karakter:
 
     def universite_secimi(self):
         print("\n🎓 --- ÜNİVERSİTE TERCİH DÖNEMİ ---")
-        # (Önceki yazdığımız üniversite seçim kodları...)
+        
         bolum = input("Hangi bölümü tercih ediyorsun?: ")
         self.egitim = f"Üniversite Mezunu ({bolum})"
         print(f"✅ {bolum} bölümünden başarıyla mezun oldun!")
